@@ -361,7 +361,7 @@ async function keep(){if(!S.res||S.res.sample){flash('Evaluate a car first');ret
  if(old){Object.assign(old,{res:S.res,adj:S.adj,haggle:S.haggle,form:{...S.form}});if(!old.thumb)old.thumb=await thumb()}
  else{S.pid=String(Date.now());S.saved.unshift({id:S.pid,when,status:'Considering',res:S.res,adj:S.adj,haggle:S.haggle,form:{...S.form},thumb:await thumb(),paid:'',spent:'',sold:'',notes:S.form.fSays||''})}
  store();S.openCar=S.saved.findIndex(x=>x.id===S.pid);flash(old?'Profile updated':'Profile saved');setTimeout(()=>show('hist'),600)}
-const KEEP=['fRate','fMargin','fMin','fDetail','fMatsCost','fMats','fRules','fDist','fTow','fTowMin'];
+const KEEP=['fRate','fMargin','fMin','fDetail','fMatsCost','fMats','fMisc','fMiscCost','fMiscWhat','fRules','fDist','fTow','fTowMin'];
 function pass(){const b=$('bPass');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.sure;b.textContent='Pass'},3000);return}
  delete b.dataset.sure;b.textContent='Pass';
  document.querySelectorAll('#vIn input,#vIn textarea,#vIn select').forEach(e=>{if(KEEP.includes(e.id)||e.id==='fWeb'||e.id==='fTrip'||e.type==='file')return;if(e.tagName==='SELECT')e.selectedIndex=[...e.options].findIndex(o=>o.defaultSelected)<0?0:[...e.options].findIndex(o=>o.defaultSelected);else e.value=e.defaultValue||''});
@@ -499,8 +499,9 @@ Reply with only JSON {"opening":number,"agree":number,"atCar":number,"leverage":
 $('tIn').onclick=()=>show('in');$('tRes').onclick=()=>show('res');$('tHist').onclick=()=>show('hist');
 document.addEventListener('input',e=>{if(fields.includes(e.target.id)||e.target.id==='fWeb'||e.target.id==='fTrip'||e.target.id==='fMats'||e.target.id==='fMisc'){readForm();if((e.target.id==='fMats'||e.target.id==='fMisc')&&S.res){fixRecon(S.res);S.adj=null;renderRes()}if(e.target.id==='fTrip'&&S.res){S.adj=null;renderRes()}if(['fRate','fDetail','fMatsCost','fMiscCost','fMiscWhat','fMin','fMargin','fTow','fDist'].includes(e.target.id)&&S.res){if(e.target.id!=='fRate')fixRecon(S.res);S.adj=null;renderRes()}snap()}});
 
-function snap(){window.claude?.hot?.snapshot?.(()=>({view:S.view,form:S.form,res:S.res,adj:S.adj,haggle:S.haggle}))}
-function start(d){if(d&&d.form){S.form=d.form;S.res=d.res||S.res;S.adj=null;S.haggle=d.haggle||null;S.view=d.view||'res'}writeForm();renderRes();show(S.view)}
+function saveSet(){try{const o={};KEEP.forEach(k=>o[k]=S.form[k]);localStorage.setItem('flipSettings',JSON.stringify(o))}catch(e){}}
+function snap(){saveSet();window.claude?.hot?.snapshot?.(()=>({view:S.view,form:S.form,res:S.res,adj:S.adj,haggle:S.haggle}))}
+function start(d){try{Object.assign(S.form,JSON.parse(localStorage.getItem('flipSettings')||'{}'))}catch(e){}if(d&&d.form){S.form=d.form;S.res=d.res||S.res;S.adj=null;S.haggle=d.haggle||null;S.view=d.view||'res'}writeForm();renderRes();show(S.view)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
 function aiForm(){const c=AIConfig.load(),id=$('aiProv').value,P=AIConfig.PROVIDERS[id];
