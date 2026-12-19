@@ -200,17 +200,18 @@ const num=v=>+String(v??'').replace(/[^\d.]/g,'')||0;
 
 const SAMPLE={sample:true,vehicle:"2014 Ford Fusion SE 2.5L",miles:138000,ask:4500,
  drive:{status:"drive",why:"It shifts hard from 2nd to 3rd but drives normally otherwise, so a 25-mile drive is usually fine.",fix:{item:"",parts:0,hours:0,tools:""},ask:["Would it make a 30-minute drive, some of it on the highway?","Does it slip or flare between gears once it\u2019s warmed up?"]},
- dealBreaker:{hit:false,possible:true,reason:"A hard 2-3 shift on the 6F35 automatic is often just old fluid or a software update. If it slips or flares between gears when warm, it may need a rebuild, which is a deal breaker under your rules. Test drive it warm."},
+ dealBreaker:{hit:false,possible:true,reason:"A hard 2-3 shift on the 6F35 automatic is usually the solenoid body. If it slips or flares between gears when warm, it may need a rebuild, which is a deal breaker under your rules. Test drive it warm."},
  book:{private:6100,source:"estimate"},
- risk:"medium",riskLine:"Good buy if the hard shift is fluid or software; walk if it slips when warm.",
- resale:6500,quickSale:5500,targetOffer:3800,
- recon:[{item:"Detail and prep (DIY)",parts:20,hours:0},{item:"Transmission fluid service and PCM/TCM software update",parts:80,hours:1.5,source:"O\u2019Reilly",alt:"Ford dealer does the software update for about $150"},{item:"Front brake pads and rotors",parts:140,hours:1.5,source:"Amazon"},{item:"Passenger-side engine mount",parts:60,hours:1,source:"RockAuto",alt:"Used on eBay, about $25"}],
- best:["Fluid service and software update fix the hard shift","Sells at the $5,500 quick-sale price within a week"],
- worst:["The shift doesn\u2019t improve and the valve body needs work, about $600 more","Buyers notice the shift on a test drive and push the price to $5,000"],
+ risk:"medium",riskLine:"Only a buy if the shift is the solenoid body and not worn clutches; you can't tell for sure until it's fixed.",
+ resale:6500,quickSale:5500,targetOffer:3250,
+ recon:[{item:"Detail and prep (DIY)",parts:20,hours:0},{item:"Transmission solenoid body and fluid (likely cause of the hard shift)",parts:380,hours:4,source:"eBay (used)",alt:"Try a fluid change and software update first, about $230; it sometimes fixes it"},{item:"Front brake pads and rotors",parts:140,hours:1.5,source:"Amazon"},{item:"Passenger-side engine mount",parts:60,hours:1,source:"RockAuto",alt:"Used on eBay, about $25"}],
+ best:["The solenoid body fixes the hard shift","Sells at the $5,500 quick-sale price within a week"],
+ worst:["The shift doesn\u2019t improve: the clutches are worn and it needs a rebuild ($2,500 or more)","Sold still shifting hard, buyers treat it as a transmission job and offer $1,500 to $2,500"],
+ worstCase:{what:"The solenoid body doesn\u2019t fix it (worn clutches), and you sell it as-is.",sale:2000,extra:0},
  risks:[{t:"6F35 transmission shift problems",m:"Check fluid level and color, and ask if the software update was ever done."},{t:"138k miles",m:"Budget for wear items; check for oil leaks and the water pump."}],
  selling:["Popular midsize sedan, easy to sell","Reliable 2.5L engine (not the 1.5L EcoBoost)","Clean title"],
- strategy:"Offer around $3,800 citing the transmission and brakes. Do the fluid and software fix, detail it, and price it at $5,500 for a quick sale.",
- verdict:"A solid flip if the hard shift is fluid or software. Bought around $3,800 and sold quick at $5,500, it clears about $1,000 after repairs.",
+ strategy:"Offer around $3,250, pricing the hard shift as a transmission repair. Fix it, detail it, and price it at $5,500 for a quick sale.",
+ verdict:"About $1,000 profit if it's bought around $3,250 and the solenoid body fixes the shift. If the clutches are worn, you lose about $2,500 selling it as-is, so this is a gamble at full asking.",
  codes:[{code:"P0733",meaning:"Gear 3 incorrect ratio. On the Fusion\u2019s 6F35 this is often low or burnt fluid or a sticking shift solenoid; check the fluid first, then the software update."}],
  comps:[{title:"2014 Ford Fusion SE",price:6200,miles:128000,status:"Sold"},{title:"2013 Ford Fusion SE",price:4900,miles:150000,status:"Active"},{title:"2015 Ford Fusion SE",price:7000,miles:120000,status:"Active"},{title:"2014 Ford Fusion S (needs transmission)",price:2500,miles:160000,status:"Active"}],
  sources:[]};
@@ -229,6 +230,7 @@ const towCost=()=>num(S.form.fTow)||Math.round(95+4*(num(S.form.fDist)||25));
 const towMin=()=>num(S.form.fTowMin)||2500;
 const dStat=r=>(r.drive?.status||'unknown').toLowerCase();
 const trip=()=>!!S.form.fTrip;
+const worstP=(r,a)=>r.worstCase&&num(r.worstCase.sale)?num(r.worstCase.sale)-a.buy-a.recon-num(r.worstCase.extra)-(a.tow||0):null;
 const prof=a=>a.sell-a.buy-a.recon-(a.tow||0);
 const detailCost=()=>S.form.fDetail===''||S.form.fDetail==null?20:num(S.form.fDetail);
 function fixRecon(r){const d=(r.recon||[]).filter(x=>/detail|prep|clean|floor mat/i.test(x.item||''));r.recon=(r.recon||[]).filter(x=>!d.includes(x));r.recon.unshift({item:'Detail and prep (DIY)',parts:detailCost(),hours:0,source:'Car wash and supplies'});if(S.form.fMats)r.recon.splice(1,0,{item:'Floor mats',parts:num(S.form.fMatsCost),hours:0});return r}
@@ -264,7 +266,7 @@ function renderRes(){
  <h2>Overview</h2>
  <div class="grid">
   <div id="tgT">${tgHtml(r)}</div>
-  <div class="tile"><span>Estimated profit</span><b id="eP" style="color:${profit<0?'var(--red)':'inherit'}">${money(profit)}</b><span class="sm" id="eM">sell ${money(a.sell)} − pay ${money(a.buy)} − repairs ${money(a.recon)}${a.tow?' − tow '+money(a.tow):''}</span></div>
+  <div class="tile"><span>Estimated profit</span><b id="eP" style="color:${profit<0?'var(--red)':'inherit'}">${money(profit)}</b><span class="sm" id="eM">sell ${money(a.sell)} − pay ${money(a.buy)} − repairs ${money(a.recon)}${a.tow?' − tow '+money(a.tow):''}</span>${worstP(r,a)!=null?`<span class="sm" id="eW" style="display:block;margin-top:6px;color:${worstP(r,a)<0?'var(--red)':'inherit'}">Worst case ${money(worstP(r,a))}</span>`:''}</div>
   <div class="tile"><span>You sell it for</span><b>${money(num(r.quickSale)||r.resale)}</b><span class="sm">Full retail ${money(r.resale)}</span></div>
   <div class="tile"><span>Est. repairs</span><b>${money(reconTotal(r))}</b><span class="sm">at ${money(rate())}/hr</span></div>
   ${r.book?`<div class="tile" style="grid-column:1/-1"><span>Book value · ${esc(r.book.source||'estimate')}${S.form.fCond?' · '+esc(S.form.fCond):''}</span><b>${money(r.book.private)} <span class="sm">private party</span></b></div>`:''}
@@ -276,7 +278,7 @@ function renderRes(){
  ${[...[['buy','Purchase price','What you pay the seller',Math.max(r.ask||0,r.resale)],['recon','Repair cost','Parts, labor, detail',Math.max(a.recon*2,3000)],['tow','Tow / transport','Tow to your place, if needed',Math.max(towCost()*2,600)],['sell','Selling price','Your listing target',max]].filter(x=>x[0]!=='tow'||trip())].map(([k,t,d,m])=>`<div class="sl"><strong>${t}</strong><em id="o_${k}">${money(a[k])}</em><span class="mut sm" style="grid-column:1/-1">${d}</span><input type="range" id="s_${k}" min="0" max="${Math.round(m/50)*50}" step="25" value="${a[k]}" aria-label="${t}"></div>`).join('')}
  <div class="box"><h3>Expected repair cost</h3>${rec}<div class="tot"><span>Total</span><span>${money(reconTotal(r))}</span></div></div>
  ${r.codes?.length?`<div class="box"><h3>Scanner codes</h3><ul class="rk">${r.codes.map(c=>`<li><b>${esc(c.code)}</b><span>${esc(c.meaning)}</span></li>`).join('')}</ul></div>`:''}
- <div class="box"><h3>Scenarios</h3><span class="chip cg">Best case</span><ul>${r.best.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><span class="chip cr">Worst case</span><ul>${r.worst.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="box"><h3>Scenarios</h3><span class="chip cg">Best case</span><ul>${r.best.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><span class="chip cr">Worst case</span>${r.worstCase&&num(r.worstCase.sale)?`<div class="row"><span>${esc(r.worstCase.what||'')}<br><span class="mut sm">sell ${money(r.worstCase.sale)}${num(r.worstCase.extra)?' · '+money(r.worstCase.extra)+' more in repairs':''}</span></span><b style="color:${worstP(r,a)<0?'var(--red)':'inherit'}">${money(worstP(r,a))}</b></div>`:''}<ul>${r.worst.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <div class="box"><h3>Risks and how to handle them</h3><ul class="rk">${r.risks.map(x=>`<li><b>${esc(x.t)}</b><span>${esc(x.m)}</span></li>`).join('')}</ul></div>
  <div class="box"><h3>Selling points</h3><ul>${r.selling.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <div class="box"><h3>Strategy</h3><p style="margin-top:8px">${esc(r.strategy)}</p></div>
@@ -294,7 +296,7 @@ function renderRes(){
  $('s_want').addEventListener('input',e=>{const v=+e.target.value;$('fMargin').value=v;S.form.fMargin=String(v);$('o_want').textContent=money(v);
   const tg=Math.max(0,target(r));S.adj.buy=tg;$('s_buy').value=tg;$('o_buy').textContent=money(tg);$('tgT').innerHTML=tgHtml(r);
   $('s_buy').dispatchEvent(new Event('input'));snap()});
- for(const k of['buy','recon','tow','sell'].filter(k=>$('s_'+k)))$('s_'+k).addEventListener('input',e=>{S.adj[k]=+e.target.value;$('o_'+k).textContent=money(S.adj[k]);const p=prof(S.adj),A=S.adj;$('pOut').textContent=money(p);$('eP').textContent=money(p);$('eP').style.color=p<0?'var(--red)':'inherit';$('eM').textContent=`sell ${money(A.sell)} − pay ${money(A.buy)} − repairs ${money(A.recon)}${A.tow?' − tow '+money(A.tow):''}`;$('pTag').textContent=p>=1500?'High potential':p>=600?'Some potential':p>0?'Thin margin':'Loses money';snap()});
+ for(const k of['buy','recon','tow','sell'].filter(k=>$('s_'+k)))$('s_'+k).addEventListener('input',e=>{S.adj[k]=+e.target.value;$('o_'+k).textContent=money(S.adj[k]);const p=prof(S.adj),A=S.adj;$('pOut').textContent=money(p);$('eP').textContent=money(p);{const w=worstP(r,A);if(w!=null&&$('eW')){$('eW').textContent='Worst case '+money(w);$('eW').style.color=w<0?'var(--red)':'inherit'}}$('eP').style.color=p<0?'var(--red)':'inherit';$('eM').textContent=`sell ${money(A.sell)} − pay ${money(A.buy)} − repairs ${money(A.recon)}${A.tow?' − tow '+money(A.tow):''}`;$('pTag').textContent=p>=1500?'High potential':p>=600?'Some potential':p>0?'Thin margin':'Loses money';snap()});
 }
 
 function tripHtml(r,a,profit){
@@ -371,11 +373,15 @@ document.addEventListener('paste',e=>{if(S.view!=='in')return;const fs=[...(e.cl
 const dz=$('drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});dz.addEventListener('dragleave',()=>dz.classList.remove('on'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');addPics([...e.dataTransfer.files])});
 
 const DRIVE=`"drive":{"status":"drive|fix-on-site|tow|unknown","why":"one or two sentences","fix":{"item":"part/repair to do on site, or empty","parts":number,"hours":number,"tools":"what to bring"},"ask":["question for the seller about drivability"]},`;
-const SCHEMA0=`{"extracted":{"year":number,"make":"","model":"","trim":"","miles":number,"ask":number,"location":"","title":"Clean|Rebuilt / salvage|No title|Lien / unknown","description":"seller description as written"},"vehicle":"year make model trim","miles":number,"ask":number,"dealBreaker":{"hit":boolean,"possible":boolean,"reason":"which rule and why, or empty"},"risk":"low|medium|high","riskLine":"one sentence","book":{"private":number,"source":"KBB / Edmunds / estimate"},"resale":number (realistic private-party retail after repairs),"quickSale":number (price to sell within a week),"targetOffer":number,"recon":[{"item":"","parts":number (parts cost in USD, cheapest sensible source),"hours":number (book labor hours),"source":"where that price is from, e.g. car-part.com salvage yard, eBay used, RockAuto, Amazon, O’Reilly","url":"https://... link to that part or search if known","alt":"next-best option and its price"}],"codes":[{"code":"","meaning":"plain-English meaning for THIS make, incl. manufacturer-specific codes, and what to check"}],"best":["..."],"worst":["..."],"risks":[{"t":"risk","m":"mitigation"}],"selling":["..."],"strategy":"","verdict":"2-4 sentences","comps":[{"title":"","price":number,"miles":number,"status":"Active|Sold","url":"https://..."}],"sources":[{"title":"","url":"https://..."}]}`;
+const SCHEMA0=`{"extracted":{"year":number,"make":"","model":"","trim":"","miles":number,"ask":number,"location":"","title":"Clean|Rebuilt / salvage|No title|Lien / unknown","description":"seller description as written"},"vehicle":"year make model trim","miles":number,"ask":number,"dealBreaker":{"hit":boolean,"possible":boolean,"reason":"which rule and why, or empty"},"risk":"low|medium|high","riskLine":"one sentence","book":{"private":number,"source":"KBB / Edmunds / estimate"},"resale":number (realistic private-party retail after repairs),"quickSale":number (price to sell within a week),"targetOffer":number,"recon":[{"item":"","parts":number (parts cost in USD, cheapest sensible source),"hours":number (book labor hours),"source":"where that price is from, e.g. car-part.com salvage yard, eBay used, RockAuto, Amazon, O’Reilly","url":"https://... link to that part or search if known","alt":"next-best option and its price"}],"codes":[{"code":"","meaning":"plain-English meaning for THIS make, incl. manufacturer-specific codes, and what to check"}],"best":["..."],"worst":["..."],"worstCase":{"what":"one sentence","sale":number,"extra":number},"risks":[{"t":"risk","m":"mitigation"}],"selling":["..."],"strategy":"","verdict":"2-4 sentences","comps":[{"title":"","price":number,"miles":number,"status":"Active|Sold","url":"https://..."}],"sources":[{"title":"","url":"https://..."}]}`;
 
 function buildPrompt(web,ext){
  readForm();const f=S.form;
- return `You are an experienced used-car flipper and mechanic evaluating a listing for a buyer who resells cars for profit. Be blunt and realistic.
+ return `You are an experienced used-car flipper and mechanic evaluating a listing for a buyer who resells cars for profit. Be blunt and realistic, and conservative with money:
+- Never assume the cheapest fix for a symptom. Price the most likely cause given the evidence; if a cheap fix is only possible, say so and price the likely repair instead. Name the bad version in worstCase.
+- Price resale from what similar cars actually sell for from private sellers in that area (sold prices beat asking prices; dealer listings run high). quickSale is what it sells for within about a week at this mileage and condition after the listed repairs.
+- Buyers spot unfixed problems on a test drive: a car that still shifts hard, knocks, smokes, leaks or shows a warning light sells for parts or project money, not near market value.
+- worstCase is the realistic bad outcome: either the repair costs more (extra = additional repair cost, sale = quickSale) or the fix doesn't work and it sells as-is (extra = 0, sale = what a buyer would really pay for it with the problem). Pick whichever is more likely to happen.
 Vehicle: ${[f.fYear,f.fMake,f.fModel].join(' ').trim()||'unknown, read it from the screenshots'}. VIN: ${f.fVin||'not given'}. Condition after repairs: ${f.fCond}. Miles: ${f.fMiles||'unknown'}. Asking: $${num(f.fAsk)||'unknown'}. Title: ${f.fTitle} (form default; the listing wins if it says otherwise). Location: ${f.fLoc||'unknown'}.
 Listing text and notes:\n${f.fDesc||'(none)'}
 Scanner codes: ${f.fCodes||'(none)'}
