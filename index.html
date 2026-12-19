@@ -203,15 +203,15 @@ const SAMPLE={sample:true,vehicle:"2014 Ford Fusion SE 2.5L",miles:138000,ask:45
  dealBreaker:{hit:false,possible:true,reason:"A hard 2-3 shift on the 6F35 automatic is usually the solenoid body. If it slips or flares between gears when warm, it may need a rebuild, which is a deal breaker under your rules. Test drive it warm."},
  book:{private:6100,source:"estimate"},
  risk:"medium",riskLine:"Only a buy if the shift is the solenoid body and not worn clutches; you can't tell for sure until it's fixed.",
- resale:6500,quickSale:5500,targetOffer:3250,
+ resale:6500,quickSale:5200,targetOffer:2950,
  recon:[{item:"Detail and prep (DIY)",parts:20,hours:0},{item:"Transmission solenoid body and fluid (likely cause of the hard shift)",parts:380,hours:4,source:"eBay (used)",alt:"Try a fluid change and software update first, about $230; it sometimes fixes it"},{item:"Front brake pads and rotors",parts:140,hours:1.5,source:"Amazon"},{item:"Passenger-side engine mount",parts:60,hours:1,source:"RockAuto",alt:"Used on eBay, about $25"}],
- best:["The solenoid body fixes the hard shift","Sells at the $5,500 quick-sale price within a week"],
+ best:["The solenoid body fixes the hard shift","Sells at $5,200 within a week"],
  worst:["The shift doesn\u2019t improve: the clutches are worn and it needs a rebuild ($2,500 or more)","Sold still shifting hard, buyers treat it as a transmission job and offer $1,500 to $2,500"],
  worstCase:{what:"The solenoid body doesn\u2019t fix it (worn clutches), and you sell it as-is.",sale:2000,extra:0},
  risks:[{t:"6F35 transmission shift problems",m:"Check fluid level and color, and ask if the software update was ever done."},{t:"138k miles",m:"Budget for wear items; check for oil leaks and the water pump."}],
  selling:["Popular midsize sedan, easy to sell","Reliable 2.5L engine (not the 1.5L EcoBoost)","Clean title"],
- strategy:"Offer around $3,250, pricing the hard shift as a transmission repair. Fix it, detail it, and price it at $5,500 for a quick sale.",
- verdict:"About $1,000 profit if it's bought around $3,250 and the solenoid body fixes the shift. If the clutches are worn, you lose about $2,500 selling it as-is, so this is a gamble at full asking.",
+ strategy:"Offer around $2,950, pricing the hard shift as a transmission repair. Fix it, detail it, and price it at $5,200 for a quick sale.",
+ verdict:"About $1,000 profit if it's bought around $2,950 and the solenoid body fixes the shift. If the clutches are worn, you lose about $2,200 selling it as-is, so this is a gamble at full asking.",
  codes:[{code:"P0733",meaning:"Gear 3 incorrect ratio. On the Fusion\u2019s 6F35 this is often low or burnt fluid or a sticking shift solenoid; check the fluid first, then the software update."}],
  comps:[{title:"2014 Ford Fusion SE",price:6200,miles:128000,status:"Sold"},{title:"2013 Ford Fusion SE",price:4900,miles:150000,status:"Active"},{title:"2015 Ford Fusion SE",price:7000,miles:120000,status:"Active"},{title:"2014 Ford Fusion S (needs transmission)",price:2500,miles:160000,status:"Active"}],
  sources:[]};
@@ -379,7 +379,7 @@ function buildPrompt(web,ext){
  readForm();const f=S.form;
  return `You are an experienced used-car flipper and mechanic evaluating a listing for a buyer who resells cars for profit. Be blunt and realistic, and conservative with money:
 - Never assume the cheapest fix for a symptom. Price the most likely cause given the evidence; if a cheap fix is only possible, say so and price the likely repair instead. Name the bad version in worstCase.
-- Price resale from what similar cars actually sell for from private sellers in that area (sold prices beat asking prices; dealer listings run high). quickSale is what it sells for within about a week at this mileage and condition after the listed repairs.
+- Price resale from what similar cars actually sell for from private sellers in that area (sold prices beat asking prices; dealer listings run high). quickSale is the buyer's real selling price: priced to sell within about a week, usually about 20% under full retail (resale), after the listed repairs. This buyer prices cheap to sell fast.
 - Buyers spot unfixed problems on a test drive: a car that still shifts hard, knocks, smokes, leaks or shows a warning light sells for parts or project money, not near market value.
 - worstCase is the realistic bad outcome: either the repair costs more (extra = additional repair cost, sale = quickSale) or the fix doesn't work and it sells as-is (extra = 0, sale = what a buyer would really pay for it with the problem). Pick whichever is more likely to happen.
 Vehicle: ${[f.fYear,f.fMake,f.fModel].join(' ').trim()||'unknown, read it from the screenshots'}. VIN: ${f.fVin||'not given'}. Condition after repairs: ${f.fCond}. Miles: ${f.fMiles||'unknown'}. Asking: $${num(f.fAsk)||'unknown'}. Title: ${f.fTitle} (form default; the listing wins if it says otherwise). Location: ${f.fLoc||'unknown'}.
