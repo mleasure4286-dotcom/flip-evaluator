@@ -198,18 +198,21 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(+n||0)).toLocaleString();
 const num=v=>+String(v??'').replace(/[^\d.]/g,'')||0;
 
-const SAMPLE={sample:true,vehicle:"2014 Ford Focus SE",drive:{status:"drive",why:"It shudders pulling away but still moves under its own power, so a 25-mile drive on surface roads is usually fine.",fix:{item:"",parts:0,hours:0,tools:""},ask:["Would it make a 30-minute drive, some of it on the highway?","Does it slip, jerk hard or show a wrench light once it\u2019s warmed up?"]},dealBreaker:{hit:false,possible:true,reason:"The shudder sounds like the clutch pack (a known, fixed-cost repair), but if it slips or won't engage gears, that's a major transmission failure under your rules. Test drive it before you go further."},book:{private:5100,source:"estimate"},miles:142000,ask:2400,
- risk:"medium",riskLine:"Workable if the shudder is only the clutch pack; walk if codes point to the TCM and the seller won't come down.",
- resale:5200,quickSale:4600,targetOffer:1525,
- recon:[{item:"Detail and prep (DIY)",parts:20,hours:0},{item:"Dual-clutch pack and TCM reflash (DPS6)",parts:650,hours:6,source:"RockAuto",alt:"Used TCM on eBay, about $90"},{item:"Front brake pads and rotors",parts:140,hours:1.5,source:"Amazon"}],
- best:["Clutch replacement fixes the shudder with no TCM fault","Sells at the $4,600 quick-sale price within a week"],
- worst:["TCM is also bad, adding about $500","Buyers wary of PowerShift Focus models push the price to $4,000"],
- risks:[{t:"Known PowerShift transmission issues",m:"Check whether Ford's extended clutch warranty work was done; get a firm quote before offering."},{t:"142k miles",m:"Budget for wear items and inspect suspension and motor mounts."}],
- selling:["Cheap on fuel, popular with first-time buyers","Clean title"],
- strategy:"Offer around $1,525 citing the transmission repair. Fix the clutch, detail it, and price it at $4,600 for a quick sale, with receipts for the transmission work.",
- verdict:"A decent flip if bought around $1,525 and sold quick at $4,600. The repair is well known and fixed-cost, so the risk is mostly the TCM and buyer hesitation.",
- codes:[{code:"P0700",meaning:"Transmission control system malfunction: the TCM has stored its own code; read the TCM module for the detail."}],
- comps:[{title:"2014 Ford Focus SE",price:5500,miles:118000,status:"Sold"},{title:"2013 Ford Focus SE",price:4300,miles:150000,status:"Active"},{title:"2014 Ford Focus Titanium",price:6200,miles:121000,status:"Active"},{title:"2014 Ford Focus SE (needs trans)",price:1800,miles:160000,status:"Active"}],
+const SAMPLE={sample:true,vehicle:"2014 Ford Fusion SE 2.5L",miles:138000,ask:4500,
+ drive:{status:"drive",why:"It shifts hard from 2nd to 3rd but drives normally otherwise, so a 25-mile drive is usually fine.",fix:{item:"",parts:0,hours:0,tools:""},ask:["Would it make a 30-minute drive, some of it on the highway?","Does it slip or flare between gears once it\u2019s warmed up?"]},
+ dealBreaker:{hit:false,possible:true,reason:"A hard 2-3 shift on the 6F35 automatic is often just old fluid or a software update. If it slips or flares between gears when warm, it may need a rebuild, which is a deal breaker under your rules. Test drive it warm."},
+ book:{private:6100,source:"estimate"},
+ risk:"medium",riskLine:"Good buy if the hard shift is fluid or software; walk if it slips when warm.",
+ resale:6500,quickSale:5500,targetOffer:3800,
+ recon:[{item:"Detail and prep (DIY)",parts:20,hours:0},{item:"Transmission fluid service and PCM/TCM software update",parts:80,hours:1.5,source:"O\u2019Reilly",alt:"Ford dealer does the software update for about $150"},{item:"Front brake pads and rotors",parts:140,hours:1.5,source:"Amazon"},{item:"Passenger-side engine mount",parts:60,hours:1,source:"RockAuto",alt:"Used on eBay, about $25"}],
+ best:["Fluid service and software update fix the hard shift","Sells at the $5,500 quick-sale price within a week"],
+ worst:["The shift doesn\u2019t improve and the valve body needs work, about $600 more","Buyers notice the shift on a test drive and push the price to $5,000"],
+ risks:[{t:"6F35 transmission shift problems",m:"Check fluid level and color, and ask if the software update was ever done."},{t:"138k miles",m:"Budget for wear items; check for oil leaks and the water pump."}],
+ selling:["Popular midsize sedan, easy to sell","Reliable 2.5L engine (not the 1.5L EcoBoost)","Clean title"],
+ strategy:"Offer around $3,800 citing the transmission and brakes. Do the fluid and software fix, detail it, and price it at $5,500 for a quick sale.",
+ verdict:"A solid flip if the hard shift is fluid or software. Bought around $3,800 and sold quick at $5,500, it clears about $1,000 after repairs.",
+ codes:[{code:"P0733",meaning:"Gear 3 incorrect ratio. On the Fusion\u2019s 6F35 this is often low or burnt fluid or a sticking shift solenoid; check the fluid first, then the software update."}],
+ comps:[{title:"2014 Ford Fusion SE",price:6200,miles:128000,status:"Sold"},{title:"2013 Ford Fusion SE",price:4900,miles:150000,status:"Active"},{title:"2015 Ford Fusion SE",price:7000,miles:120000,status:"Active"},{title:"2014 Ford Fusion S (needs transmission)",price:2500,miles:160000,status:"Active"}],
  sources:[]};
 
 let S={view:'res',form:{},res:SAMPLE,adj:null,saved:[]};
