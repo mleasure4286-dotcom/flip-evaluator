@@ -271,6 +271,9 @@ function renderRes(){
   <div class="tile"><span>Est. repairs</span><b>${money(reconTotal(r))}</b><span class="sm">at ${money(rate())}/hr</span></div>
   ${r.book?`<div class="tile" style="grid-column:1/-1"><span>Book value · ${esc(r.book.source||'estimate')}${S.form.fCond?' · '+esc(S.form.fCond):''}</span><b>${money(r.book.private)} <span class="sm">private party</span></b></div>`:''}
  </div>
+ <div class="box" id="haggle"><h3>Negotiation points</h3><p class="mut sm" style="margin-top:4px">What you can push on, and roughly how much each is worth off the price.</p>
+  <div style="margin-top:10px"><button class="pri" id="hGo">Find negotiation points</button></div>
+  <div id="hOut">${S.haggle?haggleHtml(S.haggle):''}</div></div>
  ${trip()?tripHtml(r,a,profit):''}
  <h2>Profit calculator</h2><p class="mut sm">Move any value and profit updates.</p>
  <div class="sl"><strong>Profit I want</strong><em id="o_want">${money(wantP())}</em><span class="mut sm" style="grid-column:1/-1">Sets your target offer</span><input type="range" id="s_want" min="0" max="${Math.max(5000,Math.ceil(sellP(r)/500)*500)}" step="50" value="${wantP()}" aria-label="Profit I want"></div>
@@ -283,9 +286,7 @@ function renderRes(){
  <div class="box"><h3>Selling points</h3><ul>${r.selling.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <div class="box"><h3>Strategy</h3><p style="margin-top:8px">${esc(r.strategy)}</p></div>
  <div class="box"><h3>Verdict</h3><p style="margin-top:8px">${esc(r.verdict)}</p></div>
- <div class="box" id="haggle"><h3>Negotiation points</h3><p class="mut sm" style="margin-top:4px">What you can push on, and roughly how much each is worth off the price.</p>
-  <div style="margin-top:10px"><button class="pri" id="hGo">Find negotiation points</button></div>
-  <div id="hOut">${S.haggle?haggleHtml(S.haggle):''}</div></div>
+
  <h2>Local market <span class="mut" style="font-weight:400">(${r.comps.length} comparables)</span></h2>
  <div class="range"><div class="bar">${prices.map(p=>`<i style="left:${pc(p)}%"></i>`).join('')}<i class="me" style="left:${pc(r.resale)}%"></i>${r.ask?`<i class="you" style="left:${pc(r.ask)}%" title="Asking"></i>`:''}</div>
  <div class="ends"><span><b>${money(lo)}</b>Lowest</span><span style="text-align:center"><b>${money(r.resale)}</b>Estimated value</span><span style="text-align:right"><b>${money(hi)}</b>Highest</span></div></div>
