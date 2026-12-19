@@ -295,7 +295,7 @@ function renderRes(){
  <p class="note" style="margin-top:16px">Estimates, not appraisals. Get a firm repair quote before you buy.</p>`;
  $('hGo').onclick=haggle;
  $('s_want').addEventListener('input',e=>{const v=+e.target.value;$('fMargin').value=v;S.form.fMargin=String(v);$('o_want').textContent=money(v);
-  const tg=Math.max(0,target(r));S.adj.buy=tg;$('s_buy').value=tg;$('o_buy').textContent=money(tg);$('tgT').innerHTML=tgHtml(r);
+  const tg=Math.max(0,target(r));S.adj.buy=tg;$('s_buy').value=tg;$('o_buy').textContent=money(tg);$('tgT').innerHTML=tgHtml(r);if(S.haggle)$('hOut').innerHTML=haggleHtml(S.haggle);
   $('s_buy').dispatchEvent(new Event('input'));snap()});
  for(const k of['buy','recon','tow','sell'].filter(k=>$('s_'+k)))$('s_'+k).addEventListener('input',e=>{S.adj[k]=+e.target.value;$('o_'+k).textContent=money(S.adj[k]);const p=prof(S.adj),A=S.adj;$('pOut').textContent=money(p);$('eP').textContent=money(p);{const w=worstP(r,A);if(w!=null&&$('eW')){$('eW').textContent='Worst case '+money(w);$('eW').style.color=w<0?'var(--red)':'inherit'}}$('eP').style.color=p<0?'var(--red)':'inherit';$('eM').textContent=`sell ${money(A.sell)} − pay ${money(A.buy)} − repairs ${money(A.recon)}${A.tow?' − tow '+money(A.tow):''}`;$('pTag').textContent=p>=1500?'High potential':p>=600?'Some potential':p>0?'Thin margin':'Loses money';snap()});
 }
@@ -314,7 +314,8 @@ function tripHtml(r,a,profit){
  ${(d.ask||[]).length?`<span class="chip" style="background:var(--panel);color:var(--acc2)">Find out before you go</span><ul>${d.ask.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
  ${S.form.fSays?`<p class="sm" style="margin-top:10px">Seller said: “${esc(S.form.fSays)}”</p>`:""}<p class="note">${num(S.form.fDist)||25} mi away · tow about ${money(tc)} · change these in the Listing tab.</p></div>`}
 function tgHtml(r){const tg=target(r),mx=maxOffer(r),below=r.ask&&tg>0?Math.round((1-tg/r.ask)*100):0;return mx<=0?`<div class="tile" style="outline:2px solid var(--red)"><span>Target offer</span><b style="color:var(--red)">Pass</b><span class="sm">Can't make ${money(minP())} even if it were free.</span></div>`:`<div class="tile"><span>Target offer</span><b>${money(Math.max(tg,0))}</b>${below>0?`<span class="pill">${below}% lower</span>`:''}<span class="sm" style="display:block;margin-top:6px">${[tg>0?money(sellP(r)-costs(r)-tg)+' profit':'',mx>tg?'max '+money(mx)+' for '+money(minP()):''].filter(Boolean).join(' · ')}</span></div>`}
-function haggleHtml(h){
+function haggleHtml(h0){
+ const h={...h0},tg=S.res?Math.max(0,target(S.res)):num(h0.agree);const base=num(h0.agree)||tg,ro=Math.min(0.95,num(h0.opening)/base||0.75),ra=Math.min(0.97,num(h0.atCar)/base||0.85);h.agree=tg;h.opening=fl25(tg*ro);h.atCar=fl25(tg*ra);
  const L=(a,f)=>(a||[]).map(f).join('');const tot=a=>(a||[]).reduce((t,x)=>t+num(x.off),0);
  return `<div class="grid g3" style="margin-top:14px"><div class="tile"><span>First offer</span><b>${money(h.opening)}</b></div><div class="tile"><span>Agree to before you go</span><b>${money(h.agree)}</b><span class="sm">pending seeing it</span></div><div class="tile" style="outline:2px solid var(--acc)"><span>Aim to pay</span><b style="color:var(--acc2)">${money(h.atCar)}</b></div></div>
  <p class="sm mut" style="margin-top:8px">Never go above ${money(h.agree)}. If nothing new turns up at the car, that price is still a good deal.</p>
@@ -486,7 +487,7 @@ ${trip()&&/tow|unknown/.test(dStat(r))?`It may need a tow (about $${towCost()}).
 Buyer's max price: $${Math.max(0,maxOffer(r))} (keeps at least $${minP()} profit); target $${Math.max(0,target(r))}. Buyer sells cheap, at the quick-sale price of $${num(r.quickSale)||r.resale} (full retail $${r.resale}); comparable asking prices: ${r.comps.map(c=>'$'+num(c.price)).join(', ')||'unknown'}.
 Plan: a low first offer, a price to agree to before going (at or below $${a.buy}, "pending seeing it"), then a lower final price to aim for at the car by pointing out what turns up in person.
 "leverage" = points known now from the listing (defects, repairs, title, mileage, time listed, price vs comps, tow). "inspect" = things typical of this model to check in person, with how much each is worth off if found.
-Reply with only JSON {"opening":number,"agree":number,"atCar":number,"leverage":[{"point":"","why":"","off":number}],"inspect":[{"check":"","why":"","off":number}]}. 3-6 leverage, 4-7 inspect. agree <= ${Math.max(0,maxOffer(r))}; opening < agree; atCar < agree.`,{modelTier:'complex'});
+Reply with only JSON {"opening":number,"agree":number,"atCar":number,"leverage":[{"point":"","why":"","off":number}],"inspect":[{"check":"","why":"","off":number}]}. 3-6 leverage, 4-7 inspect. agree = ${Math.max(0,target(r))} (the target offer); opening < agree; atCar < agree.`,{modelTier:'complex'});
   S.haggle=h;}catch(e){S.haggle=localHaggle(r,a)}
  $('hGo').disabled=false;$('hOut').innerHTML=haggleHtml(S.haggle);snap()}
 
