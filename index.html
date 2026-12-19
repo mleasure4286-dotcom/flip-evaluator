@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#25262c">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Flip evaluator</title>
+<meta name="claude:search" content="A car flip evaluator for buying used cars to resell. Drop in screenshots of a Facebook listing, add photos and scanner codes, and Claude estimates resale value, repair cost at your labor rate, a target offer, profit and risk, an optional tow-or-drive check, and negotiation points with dollar amounts. Saved cars get a profile to track what you paid, spent and sold for. Dark app-style screen, similar to a reseller deal-analysis tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#25262c;--card:#0c0c0e;--panel:#33354a;--line:#3d3f48;--ink:#f3f3f5;--mut:#a3a4ad;--acc:#7b86f0;--acc2:#a9b0ff;--red:#e5484d;--redbg:#fde8e9;--grn:#2fc25b;--amb:#f0a43a}
+:root[data-theme=light]{color-scheme:light;--bg:#f2f2f6;--card:#fff;--panel:#e6e8fb;--line:#d9dae2;--ink:#16171c;--mut:#5d5f6b;--acc:#4f5bd5;--acc2:#3d48b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+h2{font-size:21px;margin:28px 0 10px;font-weight:600}
+h3{font-size:18px;margin:0;font-weight:600}
+p{margin:0}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:999px;min-height:44px;padding:0 20px;border:1.5px solid var(--acc);background:transparent;color:var(--acc2);font-weight:600}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.bad{border-color:var(--red);color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+input,textarea,select{width:100%;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g3>.tile:nth-child(3):last-child{grid-column:1/-1}}
+.box{border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.tabs{display:flex;background:var(--panel);border-radius:999px;padding:5px;gap:4px;margin:14px 0}
+.tabs button{flex:1;border:0;color:var(--ink);padding:0 10px}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.risk{border-radius:20px;padding:18px 20px;display:flex;gap:16px;align-items:flex-start;background:var(--redbg);color:#c42d33;margin-top:18px}
+.risk.med{background:#fff3df;color:#9a5a00}.risk.low{background:#e3f8e9;color:#16803a}
+.risk b{font-size:24px;display:block;line-height:1.2}
+.risk svg{flex:none;width:40px;height:44px}
+.tile{background:var(--card);border-radius:22px;padding:20px}
+.tile span{color:var(--mut);font-size:16px}
+.tile b{display:block;font-size:clamp(26px,6vw,38px);font-weight:700;margin-top:4px}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;background:var(--grn);color:#fff;margin-top:8px}
+.pp{background:var(--panel);border-radius:18px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pp b{font-size:38px;color:var(--acc2);display:block;line-height:1.1}
+.tag{background:var(--card);border-radius:999px;padding:6px 14px;color:var(--acc2);font-size:15px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:18px}
+.sl strong{font-weight:600}.sl em{font-style:normal;font-weight:700;font-size:18px}
+.sl input{grid-column:1/-1;padding:0;border:0;background:none;accent-color:var(--acc);min-height:32px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.tot{background:var(--panel);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;font-weight:600;margin-top:8px}
+.tot span:last-child{color:var(--acc2)}
+ul{margin:8px 0 0;padding-left:20px}li{margin:6px 0}
+.chip{display:inline-block;border-radius:999px;padding:3px 14px;font-weight:500;margin:14px 0 4px}
+.cg{background:#e3f8e9;color:#16803a}.cr{background:var(--redbg);color:#c42d33}
+.rk li{margin:12px 0}.rk span{display:block;color:var(--mut);font-size:15px}
+.range{background:var(--card);border-radius:22px;padding:22px}
+.bar{position:relative;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--grn),#c9a400,var(--red));margin:26px 6px 34px}
+.bar i{position:absolute;top:-10px;width:2px;height:26px;background:var(--mut)}
+.bar i.me{background:var(--ink);width:3px;top:-16px;height:38px}
+.bar i.you{background:var(--acc2);width:3px}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:14px}.ends b{display:block;font-size:17px}
+.comp{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.comp b{font-size:20px}.comp a{color:var(--acc2)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--grn)}.dot.s{background:var(--red)}
+.bot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bot div{max-width:760px;margin:0 auto;display:flex;gap:10px}.bot button{flex:1;padding:0 10px}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photos img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.busy{background:var(--panel);border-radius:14px;padding:14px;margin-top:14px;white-space:pre-wrap;font-size:14px;color:var(--mut);max-height:160px;overflow:auto}
+.src a{color:var(--acc2);overflow-wrap:anywhere}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.modal.on{display:flex}.modal>div{background:var(--bg);width:100%;max-width:760px;border-radius:22px 22px 0 0;padding:20px}
+.hide{display:none}
+.drop{border:2px dashed var(--acc);border-radius:22px;padding:20px;background:var(--panel)}
+.drop.on{background:var(--card)}
+.pick{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;margin-top:14px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28px}
+details[open] summary{margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Flip evaluator</h1>
+<p class="mut">Drop in screenshots of a listing and get a buy-or-pass read.</p>
+
+<div class="tabs" role="tablist">
+  <button id="tIn" role="tab" aria-selected="false">Listing</button>
+  <button id="tRes" role="tab" aria-selected="true">Evaluation</button>
+  <button id="tHist" role="tab" aria-selected="false">My cars</button>
+</div>
+
+<section id="vIn" class="hide">
+  <div class="drop" id="drop">
+    <h3 style="font-size:22px">Add the listing</h3>
+    <p class="mut sm" style="margin-top:4px">Screenshots of the Facebook listing (price, details, description) plus the car photos. The AI reads everything off them.</p>
+    <label for="fPics" class="pick">Choose screenshots and photos</label>
+    <input id="fPics" type="file" accept="image/*" multiple class="hide">
+    <p class="note">Up to 8 images. You can also paste a screenshot here.</p>
+    <div class="photos" id="pics"></div>
+    <button class="hide" id="clrPics" style="margin-top:8px;min-height:36px">Clear images</button>
+  </div>
+  <div style="margin-top:12px"><label for="fDesc">Anything else (optional)</label><textarea id="fDesc" style="min-height:80px" placeholder="Paste the listing text, or add what the seller told you in messages."></textarea></div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="pri" id="go">Evaluate listing</button>
+    <label class="sm" style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="fWeb" checked style="width:20px;min-height:20px"> Look up live comps and parts prices</label>
+  </div>
+  <p class="note" id="aiNote"></p>
+  <div class="busy hide" id="busy"></div>
+  <details class="box"><summary>Car details <span class="mut sm">filled in from the screenshot, edit if needed</span></summary>
+  <div class="grid g3" style="margin-top:14px">
+    <div><label for="fYear">Year</label><input id="fYear" inputmode="numeric" placeholder="2014"></div>
+    <div><label for="fMake">Make</label><input id="fMake" placeholder="Ford"></div>
+    <div><label for="fModel">Model / trim</label><input id="fModel" placeholder="Focus SE"></div>
+    <div><label for="fMiles">Miles</label><input id="fMiles" inputmode="numeric" placeholder="142000"></div>
+    <div><label for="fAsk">Asking price</label><input id="fAsk" inputmode="numeric" placeholder="2400"></div>
+    <div><label for="fCond">Condition after repairs</label><select id="fCond"><option>Excellent</option><option>Very good</option><option selected>Good</option><option>Fair</option></select></div>
+    <div><label for="fTitle">Title</label><select id="fTitle"><option>Clean</option><option>Rebuilt / salvage</option><option>No title</option><option>Lien / unknown</option></select></div>
+    <div><label for="fLoc">City, state</label><input id="fLoc" placeholder="Tulsa, OK"></div>
+  </div>
+  <div style="margin-top:12px"><label for="fCodes">Scanner codes (optional)</label><input id="fCodes" placeholder="P0700, P0731, U0101"><p class="note">Paste codes from your Xtool. Make-specific codes (Ford, Honda, GM) are decoded too.</p></div>
+  <div style="margin-top:16px">
+    <h3>VIN (optional)</h3>
+    <p class="mut sm" style="margin-top:4px">Type it, or take a photo of the door-jamb sticker barcode or the dash plate.</p>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <input id="fVin" placeholder="17-character VIN" maxlength="17" autocapitalize="characters" style="flex:1 1 220px;text-transform:uppercase;letter-spacing:.05em">
+      <label for="vinPic" class="sm" style="margin:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--acc);color:var(--acc2);border-radius:999px;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer">Scan VIN photo</label>
+      <input id="vinPic" type="file" accept="image/*" capture="environment" class="hide">
+      <button id="vinGo">Decode</button>
+    </div>
+    <p class="note" id="vinNote"></p>
+  </div>
+  </details>
+  <div class="box">
+    <label class="sm" style="display:flex;align-items:center;gap:10px;margin:0;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer"><input type="checkbox" id="fTrip" style="width:22px;min-height:22px"> Check if it's worth the trip (drive or tow?)</label>
+    <div class="grid g3" id="tripF" style="margin-top:12px">
+    <div><label for="fDist">Miles from you to the car</label><input id="fDist" inputmode="numeric" value="25"></div>
+    <div><label for="fTow">Tow cost (blank = estimate)</label><input id="fTow" inputmode="numeric" placeholder="$95 + $4/mi"></div>
+    <div><label for="fTowMin">Profit needed to tow it</label><input id="fTowMin" inputmode="numeric" value="2500"></div>
+      <div style="grid-column:1/-1"><label for="fSays">What the seller said about driving it</label><textarea id="fSays" style="min-height:70px" placeholder="e.g. Says it drove fine last week but the battery is dead now"></textarea>
+      <button class="pri" id="tripGo" style="margin-top:10px">Check the trip</button><p class="note" id="tripNote">Updates the drive-or-tow answer on the current evaluation without redoing it.</p></div>
+    </div>
+  </div>
+  <details class="box" id="setBox"><summary>My settings <span class="mut sm">AI, labor rate, profit, deal rules</span></summary>
+  <div class="box" style="margin-top:14px">
+    <h3>AI</h3>
+    <label for="aiProv" style="margin-top:10px">Which AI does the work</label>
+    <select id="aiProv"><option value="gemini">Gemini (free tier)</option><option value="claude">Claude</option><option value="openai">ChatGPT</option><option value="grok">Grok</option></select>
+    <div style="margin-top:10px"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key"></div>
+    <p class="note"><a id="aiLink" href="https://aistudio.google.com/apikey" style="color:var(--acc2)">Get a key</a> · saved on this device only</p>
+    <div style="margin-top:10px"><label for="aiModel">Model</label><input id="aiModel" autocomplete="off" spellcheck="false"></div>
+    <button id="aiTest" style="margin-top:12px">Test it</button>
+    <p class="note" id="aiTestNote"></p>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div><label for="fRate">Labor rate $/hr</label><input id="fRate" inputmode="numeric" value="100"></div>
+    <div><label for="fMin">Minimum profit</label><input id="fMin" inputmode="numeric" value="1000"></div>
+    <div><label for="fMargin">Profit you want</label><input id="fMargin" inputmode="numeric" value="1000"></div>
+    <div><label for="fDetail">Detail and prep (you do it)</label><input id="fDetail" inputmode="numeric" value="20"></div>
+    <div><label for="fMatsCost" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fMats" style="width:20px;min-height:20px"> Add floor mats</label><input id="fMatsCost" inputmode="numeric" value="10" aria-label="Floor mats price"></div>
+  </div>
+  <div style="margin-top:12px"><label for="fRules">My deal rules</label><textarea id="fRules" style="min-height:96px">Major engine damage (knocking, spun bearing, blown head gasket, low compression, seized) or a major transmission failure (slipping, no gears, needs rebuild or replacement) is a deal breaker. Minor engine or transmission repairs are fine: seals, gaskets, sensors, switches, solenoids, a valve cover gasket. Weigh the repair cost, and watch for engines known to need several expensive repairs.</textarea><p class="note">Used on every evaluation and remembered on this device. Edit them any time.</p></div>
+  </details>
+  <div class="box">
+    <h3>Or use an AI app (no key needed)</h3>
+    <p class="mut sm" style="margin-top:4px">Copy the prompt, paste it into ChatGPT, Grok or Gemini with the listing photos, then paste the reply back here. Run more than one to compare.</p>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button id="cpPrompt">Copy prompt</button>
+    <select id="extBy" aria-label="Which model answered" style="width:auto;flex:1 1 140px"><option>ChatGPT</option><option>Grok</option><option>Gemini</option><option>Claude app</option><option>Other</option></select></div>
+    <textarea id="extAns" style="margin-top:10px;min-height:90px" placeholder="Paste the model's reply here"></textarea>
+    <button class="pri" id="useAns" style="margin-top:10px">Show this evaluation</button>
+    <p class="note" id="extNote"></p>
+  </div>
+</section>
+
+<section id="vRes"></section>
+<section id="vHist" class="hide"></section>
+
+</main>
+<div class="bot"><div>
+  <button class="bad" id="bPass">Pass</button>
+  <button class="pri" id="bSave">Save deal</button>
+</div></div>
+
+
+<script src="ai.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(+n||0)).toLocaleString();
+const num=v=>+String(v??'').replace(/[^\d.]/g,'')||0;
+
+const SAMPLE={sample:true,vehicle:"2014 Ford Focus SE",drive:{status:"drive",why:"It shudders pulling away but still moves under its own power, so a 25-mile drive on surface roads is usually fine.",fix:{item:"",parts:0,hours:0,tools:""},ask:["Would it make a 30-minute drive, some of it on the highway?","Does it slip, jerk hard or show a wrench light once it\u2019s warmed up?"]},dealBreaker:{hit:false,possible:true,reason:"The shudder sounds like the clutch pack (a known, fixed-cost repair), but if it slips or won't engage gears, that's a major transmission failure under your rules. Test drive it before you go further."},book:{private:5100,source:"estimate"},miles:142000,ask:2400,
+ risk:"medium",riskLine:"Workable if the shudder is only the clutch pack; walk if codes point to the TCM and the seller won't come down.",
+ resale:5200,quickSale:4600,targetOffer:1525,
+ recon:[{item:"Detail and prep (DIY)",parts:20,hours:0},{item:"Dual-clutch pack and TCM reflash (DPS6)",parts:650,hours:6,source:"RockAuto",alt:"Used TCM on eBay, about $90"},{item:"Front brake pads and rotors",parts:140,hours:1.5,source:"Amazon"}],
+ best:["Clutch replacement fixes the shudder with no TCM fault","Sells at the $4,600 quick-sale price within a week"],
+ worst:["TCM is also bad, adding about $500","Buyers wary of PowerShift Focus models push the price to $4,000"],
+ risks:[{t:"Known PowerShift transmission issues",m:"Check whether Ford's extended clutch warranty work was done; get a firm quote before offering."},{t:"142k miles",m:"Budget for wear items and inspect suspension and motor mounts."}],
+ selling:["Cheap on fuel, popular with first-time buyers","Clean title"],
+ strategy:"Offer around $1,525 citing the transmission repair. Fix the clutch, detail it, and price it at $4,600 for a quick sale, with receipts for the transmission work.",
+ verdict:"A decent flip if bought around $1,525 and sold quick at $4,600. The repair is well known and fixed-cost, so the risk is mostly the TCM and buyer hesitation.",
+ codes:[{code:"P0700",meaning:"Transmission control system malfunction: the TCM has stored its own code; read the TCM module for the detail."}],
+ comps:[{title:"2014 Ford Focus SE",price:5500,miles:118000,status:"Sold"},{title:"2013 Ford Focus SE",price:4300,miles:150000,status:"Active"},{title:"2014 Ford Focus Titanium",price:6200,miles:121000,status:"Active"},{title:"2014 Ford Focus SE (needs trans)",price:1800,miles:160000,status:"Active"}],
+ sources:[]};
+
+let S={view:'res',form:{},res:SAMPLE,adj:null,saved:[]};
+try{S.saved=JSON.parse(localStorage.getItem('flipSaved')||'[]')}catch(e){}
+let photos=[],sample=null,lim={};
+try{const sr=localStorage.getItem('flipRules');if(sr!=null)S.form.fRules=sr}catch(e){}
+
+const fields=['fVin','fCond','fYear','fMake','fModel','fMiles','fAsk','fTitle','fLoc','fRate','fMargin','fDesc','fCodes','fRules','fDist','fTow','fTowMin','fSays','fDetail','fMatsCost','fMin'];
+const readForm=()=>{fields.forEach(f=>S.form[f]=$(f).value);try{localStorage.setItem('flipRules',S.form.fRules)}catch(e){}S.form.fWeb=$('fWeb').checked;S.form.fTrip=$('fTrip').checked;S.form.fMats=$('fMats').checked;$('tripF').classList.toggle('hide',!S.form.fTrip)};
+const writeForm=()=>{fields.forEach(f=>{if(S.form[f]!=null)$(f).value=S.form[f]});if(S.form.fWeb!=null)$('fWeb').checked=S.form.fWeb;$('fTrip').checked=!!S.form.fTrip;$('fMats').checked=!!S.form.fMats;$('tripF').classList.toggle('hide',!S.form.fTrip)};
+const rate=()=>num(S.form.fRate||100)||100;
+
+const towCost=()=>num(S.form.fTow)||Math.round(95+4*(num(S.form.fDist)||25));
+const towMin=()=>num(S.form.fTowMin)||2500;
+const dStat=r=>(r.drive?.status||'unknown').toLowerCase();
+const trip=()=>!!S.form.fTrip;
+const prof=a=>a.sell-a.buy-a.recon-(a.tow||0);
+const detailCost=()=>S.form.fDetail===''||S.form.fDetail==null?20:num(S.form.fDetail);
+function fixRecon(r){const d=(r.recon||[]).filter(x=>/detail|prep|clean|floor mat/i.test(x.item||''));r.recon=(r.recon||[]).filter(x=>!d.includes(x));r.recon.unshift({item:'Detail and prep (DIY)',parts:detailCost(),hours:0,source:'Car wash and supplies'});if(S.form.fMats)r.recon.splice(1,0,{item:'Floor mats',parts:num(S.form.fMatsCost),hours:0});return r}
+const sellP=r=>num(r.quickSale)||num(r.resale);
+const minP=()=>S.form.fMin===''||S.form.fMin==null?1000:num(S.form.fMin);
+const wantP=()=>num(S.form.fMargin)||1000;
+const fl25=x=>Math.floor(x/25)*25;
+const costs=r=>reconTotal(r)+(trip()&&/tow/.test(dStat(r))?towCost():0);
+const offerFor=(r,p)=>{let v=fl25(sellP(r)-costs(r)-p);if(r.ask&&v>r.ask)v=num(r.ask);return v};
+const target=r=>offerFor(r,wantP()),maxOffer=r=>offerFor(r,minP());
+function reconTotal(r){return r.recon.reduce((a,x)=>a+num(x.parts)+num(x.hours)*rate(),0)}
+function adj(){const r=S.res;if(!S.adj)S.adj={buy:Math.max(0,target(r)),recon:Math.round(reconTotal(r)),sell:num(r.quickSale)||r.resale,tow:trip()&&/tow/.test(dStat(r))?towCost():0};if(S.adj.tow==null||!trip())S.adj.tow=0;return S.adj}
+
+function show(v){S.view=v;if(v==='hist')renderHist();for(const[t,s]of[['tIn','vIn'],['tRes','vRes'],['tHist','vHist']]){const on=s==='v'+{in:'In',res:'Res',hist:'Hist'}[v];$(t).setAttribute('aria-selected',on);$(s).classList.toggle('hide',!on)}snap()}
+
+function renderRes(){
+ const r=S.res;
+ if(!r){$('vRes').innerHTML='<p class="mut" style="margin-top:20px">No evaluation yet. Add a listing in the Listing tab.</p>';return}
+ const a=adj(),profit=prof(a);
+ const lvl=(r.risk||'medium').toLowerCase().startsWith('h')?'':(r.risk||'').toLowerCase().startsWith('l')?'low':'med';
+ const lbl={'':'High risk',med:'Medium risk',low:'Low risk'}[lvl];
+ const tg=target(r),mx=maxOffer(r),below=r.ask&&tg>0?Math.round((1-tg/r.ask)*100):0;
+ const pot=profit>=1500?'High potential':profit>=600?'Some potential':profit>0?'Thin margin':'Loses money';
+ const prices=r.comps.map(c=>num(c.price)).filter(Boolean),lo=Math.min(...prices,r.resale,r.ask||r.resale),hi=Math.max(...prices,r.resale),pc=v=>hi>lo?((v-lo)/(hi-lo)*100):50;
+ const rec=r.recon.map(x=>{const c=num(x.parts)+num(x.hours)*rate();return`<div class="row"><span>${esc(x.item)}<br><span class="mut sm">parts ${money(x.parts)}${x.source?(/^https:\/\//.test(x.url||"")?` from <a href="${esc(x.url)}" style="color:var(--acc2)">${esc(x.source)}</a>`:" from "+esc(x.source)):""} ${num(x.hours)?` + labor ${money(num(x.hours)*rate())} (${esc(x.hours)} hr at ${money(rate())})`:" · no labor"}${x.alt?"<br>Also: "+esc(x.alt):""}</span></span><b>${money(c)}</b></div>`}).join('');
+ const max=Math.max(r.resale*1.6,a.sell*1.2,8000);
+ $('vRes').innerHTML=`
+ ${r.sample?'<p class="note">Sample evaluation, so you can see how it looks. Add a real listing in the Listing tab.</p>':''}
+ <h2 style="margin-top:6px">${esc(r.vehicle)}</h2>
+ <p class="mut sm">${r.by?'By '+esc(r.by)+' · ':''}${r.vin?'VIN '+esc(r.vin)+' · ':''}${r.miles?num(r.miles).toLocaleString()+' mi · ':''}${r.ask?'asking '+money(r.ask):''}</p>
+ ${r.dealBreaker?.hit?`<div class="risk" style="background:var(--red);color:#fff"><svg viewBox="0 0 40 44"><circle cx="20" cy="22" r="17" fill="none" stroke="currentColor" stroke-width="5"/><path d="M8 34 32 10" stroke="currentColor" stroke-width="5"/></svg><div><b>Deal breaker</b>${esc(r.dealBreaker.reason)}</div></div>`:r.dealBreaker?.possible&&r.dealBreaker.reason?`<div class="risk med"><svg viewBox="0 0 40 44"><path d="M20 3 38 40H2z" fill="currentColor"/><path d="M20 16v12M20 33v2" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><div><b>Check for a deal breaker</b>${esc(r.dealBreaker.reason)}</div></div>`:''}
+ <div class="risk ${lvl}"><svg viewBox="0 0 40 44"><path d="M20 2 37 8v13c0 11-7 18-17 21C10 39 3 32 3 21V8z" fill="currentColor"/><path d="M20 11v14M20 30v3" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div><b>${lbl}</b>${esc(r.riskLine)}</div></div>
+ <h2>Overview</h2>
+ <div class="grid">
+  <div id="tgT">${tgHtml(r)}</div>
+  <div class="tile"><span>Estimated profit</span><b id="eP" style="color:${profit<0?'var(--red)':'inherit'}">${money(profit)}</b><span class="sm" id="eM">sell ${money(a.sell)} − pay ${money(a.buy)} − repairs ${money(a.recon)}${a.tow?' − tow '+money(a.tow):''}</span></div>
+  <div class="tile"><span>You sell it for</span><b>${money(num(r.quickSale)||r.resale)}</b><span class="sm">Full retail ${money(r.resale)}</span></div>
+  <div class="tile"><span>Est. repairs</span><b>${money(reconTotal(r))}</b><span class="sm">at ${money(rate())}/hr</span></div>
+  ${r.book?`<div class="tile" style="grid-column:1/-1"><span>Book value · ${esc(r.book.source||'estimate')}${S.form.fCond?' · '+esc(S.form.fCond):''}</span><b>${money(r.book.private)} <span class="sm">private party</span></b></div>`:''}
+ </div>
+ ${trip()?tripHtml(r,a,profit):''}
+ <h2>Profit calculator</h2><p class="mut sm">Move any value and profit updates.</p>
+ <div class="sl"><strong>Profit I want</strong><em id="o_want">${money(wantP())}</em><span class="mut sm" style="grid-column:1/-1">Sets your target offer</span><input type="range" id="s_want" min="0" max="${Math.max(5000,Math.ceil(sellP(r)/500)*500)}" step="50" value="${wantP()}" aria-label="Profit I want"></div>
+ <div class="pp" style="margin-top:12px"><div><span style="color:var(--acc2)">Potential profit</span><b id="pOut">${money(profit)}</b></div><span class="tag" id="pTag">${pot}</span></div>
+ ${[...[['buy','Purchase price','What you pay the seller',Math.max(r.ask||0,r.resale)],['recon','Repair cost','Parts, labor, detail',Math.max(a.recon*2,3000)],['tow','Tow / transport','Tow to your place, if needed',Math.max(towCost()*2,600)],['sell','Selling price','Your listing target',max]].filter(x=>x[0]!=='tow'||trip())].map(([k,t,d,m])=>`<div class="sl"><strong>${t}</strong><em id="o_${k}">${money(a[k])}</em><span class="mut sm" style="grid-column:1/-1">${d}</span><input type="range" id="s_${k}" min="0" max="${Math.round(m/50)*50}" step="25" value="${a[k]}" aria-label="${t}"></div>`).join('')}
+ <div class="box"><h3>Expected repair cost</h3>${rec}<div class="tot"><span>Total</span><span>${money(reconTotal(r))}</span></div></div>
+ ${r.codes?.length?`<div class="box"><h3>Scanner codes</h3><ul class="rk">${r.codes.map(c=>`<li><b>${esc(c.code)}</b><span>${esc(c.meaning)}</span></li>`).join('')}</ul></div>`:''}
+ <div class="box"><h3>Scenarios</h3><span class="chip cg">Best case</span><ul>${r.best.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><span class="chip cr">Worst case</span><ul>${r.worst.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="box"><h3>Risks and how to handle them</h3><ul class="rk">${r.risks.map(x=>`<li><b>${esc(x.t)}</b><span>${esc(x.m)}</span></li>`).join('')}</ul></div>
+ <div class="box"><h3>Selling points</h3><ul>${r.selling.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="box"><h3>Strategy</h3><p style="margin-top:8px">${esc(r.strategy)}</p></div>
+ <div class="box"><h3>Verdict</h3><p style="margin-top:8px">${esc(r.verdict)}</p></div>
+ <div class="box" id="haggle"><h3>Negotiation points</h3><p class="mut sm" style="margin-top:4px">What you can push on, and roughly how much each is worth off the price.</p>
+  <div style="margin-top:10px"><button class="pri" id="hGo">Find negotiation points</button></div>
+  <div id="hOut">${S.haggle?haggleHtml(S.haggle):''}</div></div>
+ <h2>Local market <span class="mut" style="font-weight:400">(${r.comps.length} comparables)</span></h2>
+ <div class="range"><div class="bar">${prices.map(p=>`<i style="left:${pc(p)}%"></i>`).join('')}<i class="me" style="left:${pc(r.resale)}%"></i>${r.ask?`<i class="you" style="left:${pc(r.ask)}%" title="Asking"></i>`:''}</div>
+ <div class="ends"><span><b>${money(lo)}</b>Lowest</span><span style="text-align:center"><b>${money(r.resale)}</b>Estimated value</span><span style="text-align:right"><b>${money(hi)}</b>Highest</span></div></div>
+ ${r.comps.map(c=>{const d=num(c.price)-(r.ask||0),sold=/sold/i.test(c.status||'');const u=/^https:\/\//.test(c.url||'')?c.url:'';return`<div class="comp"><div><b>${money(c.price)}</b><div>${u?`<a href="${esc(u)}">${esc(c.title)}</a>`:esc(c.title)}</div><span class="mut sm"><span class="dot ${sold?'s':''}"></span>${esc(c.status||'Listed')}${c.miles?' · '+num(c.miles).toLocaleString()+' mi':''}</span></div>${r.ask?`<span class="sm" style="color:${d>0?'var(--grn)':'var(--red)'}">${money(Math.abs(d))} ${d>0?'above':'below'} asking</span>`:''}</div>`}).join('')}
+ ${r.sources?.length?`<div class="box src"><h3>Sources</h3><ul>${r.sources.filter(s=>/^https?:\/\//.test(s.url)).map(s=>`<li><a href="${esc(s.url)}">${esc(s.title||s.url)}</a></li>`).join('')}</ul></div>`:''}
+ <p class="note" style="margin-top:16px">Estimates, not appraisals. Get a firm repair quote before you buy.</p>`;
+ $('hGo').onclick=haggle;
+ $('s_want').addEventListener('input',e=>{const v=+e.target.value;$('fMargin').value=v;S.form.fMargin=String(v);$('o_want').textContent=money(v);
+  const tg=Math.max(0,target(r));S.adj.buy=tg;$('s_buy').value=tg;$('o_buy').textContent=money(tg);$('tgT').innerHTML=tgHtml(r);
+  $('s_buy').dispatchEvent(new Event('input'));snap()});
+ for(const k of['buy','recon','tow','sell'].filter(k=>$('s_'+k)))$('s_'+k).addEventListener('input',e=>{S.adj[k]=+e.target.value;$('o_'+k).textContent=money(S.adj[k]);const p=prof(S.adj),A=S.adj;$('pOut').textContent=money(p);$('eP').textContent=money(p);$('eP').style.color=p<0?'var(--red)':'inherit';$('eM').textContent=`sell ${money(A.sell)} − pay ${money(A.buy)} − repairs ${money(A.recon)}${A.tow?' − tow '+money(A.tow):''}`;$('pTag').textContent=p>=1500?'High potential':p>=600?'Some potential':p>0?'Thin margin':'Loses money';snap()});
+}
+
+function tripHtml(r,a,profit){
+ const st=dStat(r),d=r.drive||{},tc=towCost(),pt=profit-(a.tow?0:tc);
+ const lab={drive:'Should drive home',"fix-on-site":'Fixable on the spot',tow:'Needs a tow',unknown:'Ask if it will drive'}[st]||'Ask if it will drive';
+ let worth,cls;
+ if(st==='tow'){worth=profit>=towMin()?`Worth the trip: about ${money(profit)} profit even after a ${money(a.tow||tc)} tow.`:`Probably not worth the trip: about ${money(profit)} after the tow, under your ${money(towMin())} bar for towing.`;cls=profit>=towMin()?'low':''}
+ else if(st==='unknown'){worth=`Ask first. If it needs a tow (about ${money(tc)}), profit drops to about ${money(pt)}${pt<towMin()?', under your '+money(towMin())+' bar, so pass':''}.`;cls='med'}
+ else{worth=profit>=num(S.form.fMargin||1000)*0.6?`Worth the trip, about ${money(profit)} profit if it gets home.`:`Thin for the drive, about ${money(profit)} profit.`;cls=profit>=num(S.form.fMargin||1000)*0.6?'low':'med'}
+ const fx=d.fix&&d.fix.item?`<div class="row"><span>${esc(d.fix.item)}<br><span class="mut sm">${esc(d.fix.tools||'')}${d.fix.hours?' · about '+esc(d.fix.hours)+' hr':''}</span></span><b>${money(d.fix.parts)}</b></div>`:'';
+ return `<div class="box trip"><h3>Getting it home · ${esc(lab)}</h3>
+ ${d.why?`<p style="margin-top:6px">${esc(d.why)}</p>`:''}${fx?`<p class="sm mut" style="margin-top:10px">Bring this to fix it there:</p>${fx}`:''}
+ <div class="risk ${cls}" style="margin-top:12px;padding:14px 16px"><div>${esc(worth)}</div></div>
+ ${(d.ask||[]).length?`<span class="chip" style="background:var(--panel);color:var(--acc2)">Find out before you go</span><ul>${d.ask.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
+ ${S.form.fSays?`<p class="sm" style="margin-top:10px">Seller said: “${esc(S.form.fSays)}”</p>`:""}<p class="note">${num(S.form.fDist)||25} mi away · tow about ${money(tc)} · change these in the Listing tab.</p></div>`}
+function tgHtml(r){const tg=target(r),mx=maxOffer(r),below=r.ask&&tg>0?Math.round((1-tg/r.ask)*100):0;return mx<=0?`<div class="tile" style="outline:2px solid var(--red)"><span>Target offer</span><b style="color:var(--red)">Pass</b><span class="sm">Can't make ${money(minP())} even if it were free.</span></div>`:`<div class="tile"><span>Target offer</span><b>${money(Math.max(tg,0))}</b>${below>0?`<span class="pill">${below}% lower</span>`:''}<span class="sm" style="display:block;margin-top:6px">${[tg>0?money(sellP(r)-costs(r)-tg)+' profit':'',mx>tg?'max '+money(mx)+' for '+money(minP()):''].filter(Boolean).join(' · ')}</span></div>`}
+function haggleHtml(h){
+ const L=(a,f)=>(a||[]).map(f).join('');const tot=a=>(a||[]).reduce((t,x)=>t+num(x.off),0);
+ return `<div class="grid g3" style="margin-top:14px"><div class="tile"><span>First offer</span><b>${money(h.opening)}</b></div><div class="tile"><span>Agree to before you go</span><b>${money(h.agree)}</b><span class="sm">pending seeing it</span></div><div class="tile" style="outline:2px solid var(--acc)"><span>Aim to pay at the car</span><b style="color:var(--acc2)">${money(h.atCar)}</b></div></div>
+ <p class="sm mut" style="margin-top:8px">Never go above ${money(h.agree)}. If nothing new turns up at the car, that price is still a good deal.</p>
+ <span class="chip cr">Push on these now · up to ${money(tot(h.leverage))} off</span>${L(h.leverage,x=>`<div class="row"><span><b style="font-weight:600">${esc(x.point)}</b><br><span class="mut sm">${esc(x.why)}</span></span><b>${money(x.off)}</b></div>`)}
+ <span class="chip cr">Check at the car · up to ${money(tot(h.inspect))} more</span>${L(h.inspect,x=>`<div class="row"><span><b style="font-weight:600">${esc(x.check)}</b>${x.why?`<br><span class="mut sm">${esc(x.why)}</span>`:''}</span><b>${money(x.off)}</b></div>`)}`}
+function localHaggle(r,a){const rd=x=>Math.round(x/25)*25,tg=Math.max(0,target(r)),mx=Math.max(0,maxOffer(r));return{opening:rd(tg*0.75),agree:rd(Math.min(mx,tg)),atCar:rd(tg*0.8),
+ leverage:[...r.recon.filter(x=>num(x.parts)+num(x.hours)>0&&!/detail/i.test(x.item)).map(x=>({point:x.item,why:'Parts and labor at your rate.',off:Math.round(num(x.parts)+num(x.hours)*rate())})),...(/no title|salvage|lien/i.test(S.form.fTitle||'')?[{point:'Title: '+S.form.fTitle,why:'Cost, time and resale hit.',off:500}]:[])],
+ inspect:[{check:"Tires: tread, mismatched brands, dry rot",off:300},{check:"Warning lights and stored codes (scan it)",off:250},{check:"Leaks under the car, oil condition",off:200},{check:"Body or glass damage not in the photos",off:150},{check:"Brakes: grinding, pulsing, soft pedal",off:250}]}}
+const ST=['Considering','Contacted','Going to see it','Bought','Fixing','Listed','Sold','Passed'];
+function renderHist(){
+ if(!S.saved.length){$('vHist').innerHTML='<p class="mut" style="margin-top:20px">Tap Save deal on an evaluation to start a profile for that car.</p>';return}
+ $('vHist').innerHTML=S.saved.map((d,i)=>{const r=d.res||{},est=d.adj?prof(d.adj):0,act=num(d.sold)?num(d.sold)-num(d.paid)-num(d.spent):null,open=S.openCar===i;
+ return `<div class="box" style="padding:14px">
+  <div style="display:flex;gap:12px;align-items:center;cursor:pointer" data-t="${i}">
+   ${d.thumb&&/^data:image\/jpeg;base64,/.test(d.thumb)?`<img src="${d.thumb}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none">`:''}
+   <div style="flex:1"><b>${esc(r.vehicle||'Car')}</b><div class="mut sm">${esc(d.status||'Considering')} · saved ${esc(d.when||'')}</div>
+   <div class="sm">${act!=null?`Actual profit <b style="color:${act<0?'var(--red)':'var(--grn)'}">${money(act)}</b>`:`Est. profit ${money(est)}`}${r.ask?' · asking '+money(r.ask):''}</div></div>
+   <span aria-hidden="true" class="mut">${open?'▴':'▾'}</span></div>
+  ${open?`<div class="grid" style="margin-top:14px">
+   <div><label for="c_status">Status</label><select id="c_status" data-i="${i}" data-k="status">${ST.map(x=>`<option${x===(d.status||'Considering')?' selected':''}>${x}</option>`).join('')}</select></div>
+   <div><label for="c_paid">Paid</label><input id="c_paid" data-i="${i}" data-k="paid" inputmode="numeric" value="${esc(d.paid||'')}" placeholder="${esc(d.adj?.buy||'')}"></div>
+   <div><label for="c_spent">Spent on repairs</label><input id="c_spent" data-i="${i}" data-k="spent" inputmode="numeric" value="${esc(d.spent||'')}" placeholder="${esc(d.adj?.recon||'')}"></div>
+   <div><label for="c_sold">Sold for</label><input id="c_sold" data-i="${i}" data-k="sold" inputmode="numeric" value="${esc(d.sold||'')}" placeholder="${esc(d.adj?.sell||'')}"></div>
+   <div style="grid-column:1/-1"><label for="c_notes">Notes</label><textarea id="c_notes" data-i="${i}" data-k="notes" style="min-height:80px" placeholder="Seller name, what they said, what you found at the car">${esc(d.notes||'')}</textarea></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="pri" data-o="${i}">Open evaluation</button><button class="bad" data-d="${i}">Delete</button></div>`:''}
+ </div>`}).join('')+'<p class="note">Saved on this device only.</p>';
+}
+$('vHist').addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-o],[data-d]');if(!t)return;
+ if(t.dataset.t!=null){const i=+t.dataset.t;S.openCar=S.openCar===i?null:i;renderHist();return}
+ if(t.dataset.o!=null){const x=S.saved[+t.dataset.o];S.res=x.res;S.adj=null;S.haggle=x.haggle||null;S.pid=x.id;S.form={...S.form,...(x.form||{})};writeForm();renderRes();show('res');window.scrollTo(0,0);return}
+ if(t.dataset.d!=null){const i=+t.dataset.d;if(t.dataset.sure){S.saved.splice(i,1);S.openCar=null;store();renderHist()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}});
+$('vHist').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;S.saved[+t.dataset.i][t.dataset.k]=t.value;store();e.stopPropagation()},true);
+$('vHist').addEventListener('change',e=>{if(e.target.dataset.k==='status')renderHist()});
+function store(){try{localStorage.setItem('flipSaved',JSON.stringify(S.saved))}catch(e){flash('Storage full')}}
+async function thumb(){if(!photos[0])return'';try{const img=await createImageBitmap(photos[photos.length>1?1:0]),sc=Math.min(1,200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
+async function keep(){if(!S.res||S.res.sample){flash('Evaluate a car first');return}
+ const d=new Date(),when=d.toLocaleDateString(),old=S.saved.find(x=>x.id&&x.id===S.pid);
+ if(old){Object.assign(old,{res:S.res,adj:S.adj,haggle:S.haggle,form:{...S.form}});if(!old.thumb)old.thumb=await thumb()}
+ else{S.pid=String(Date.now());S.saved.unshift({id:S.pid,when,status:'Considering',res:S.res,adj:S.adj,haggle:S.haggle,form:{...S.form},thumb:await thumb(),paid:'',spent:'',sold:'',notes:S.form.fSays||''})}
+ store();S.openCar=S.saved.findIndex(x=>x.id===S.pid);flash(old?'Profile updated':'Profile saved');setTimeout(()=>show('hist'),600)}
+const KEEP=['fRate','fMargin','fMin','fDetail','fMatsCost','fMats','fRules','fDist','fTow','fTowMin'];
+function pass(){const b=$('bPass');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.sure;b.textContent='Pass'},3000);return}
+ delete b.dataset.sure;b.textContent='Pass';
+ document.querySelectorAll('#vIn input,#vIn textarea,#vIn select').forEach(e=>{if(KEEP.includes(e.id)||e.id==='fWeb'||e.id==='fTrip'||e.type==='file')return;if(e.tagName==='SELECT')e.selectedIndex=[...e.options].findIndex(o=>o.defaultSelected)<0?0:[...e.options].findIndex(o=>o.defaultSelected);else e.value=e.defaultValue||''});
+ $('fTrip').checked=false;photos=[];$('pics').innerHTML='';$('clrPics').classList.add('hide');$('vinNote').textContent='';$('aiNote').textContent='';$('tripNote').textContent='';
+ S.res=null;S.adj=null;S.haggle=null;S.pid=null;readForm();renderRes();show('in');window.scrollTo(0,0)}
+$('bPass').onclick=pass;$('bSave').onclick=keep;
+function flash(t){const b=$('bSave');b.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>b.textContent='Save deal',1400)}
+
+
+async function shrink(f){const img=await createImageBitmap(f),s=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+async function addPics(files){for(const f of files){if(photos.length>=8)break;if(!/^image\//.test(f.type))continue;try{const b=await shrink(f);photos.push(b);const im=new Image();im.src=URL.createObjectURL(b);im.alt='Listing image';$('pics').append(im)}catch(err){}}$('clrPics').classList.toggle('hide',!photos.length)}
+$('fPics').addEventListener('change',e=>{addPics([...e.target.files]);e.target.value=''});
+$('clrPics').onclick=()=>{photos=[];$('pics').innerHTML='';$('clrPics').classList.add('hide')};
+document.addEventListener('paste',e=>{if(S.view!=='in')return;const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();addPics(fs)}});
+const dz=$('drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});dz.addEventListener('dragleave',()=>dz.classList.remove('on'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');addPics([...e.dataTransfer.files])});
+
+const DRIVE=`"drive":{"status":"drive|fix-on-site|tow|unknown","why":"one or two sentences","fix":{"item":"part/repair to do on site, or empty","parts":number,"hours":number,"tools":"what to bring"},"ask":["question for the seller about drivability"]},`;
+const SCHEMA0=`{"extracted":{"year":number,"make":"","model":"","trim":"","miles":number,"ask":number,"location":"","title":"Clean|Rebuilt / salvage|No title|Lien / unknown","description":"seller description as written"},"vehicle":"year make model trim","miles":number,"ask":number,"dealBreaker":{"hit":boolean,"possible":boolean,"reason":"which rule and why, or empty"},"risk":"low|medium|high","riskLine":"one sentence","book":{"private":number,"source":"KBB / Edmunds / estimate"},"resale":number (realistic private-party retail after repairs),"quickSale":number (price to sell within a week),"targetOffer":number,"recon":[{"item":"","parts":number (parts cost in USD, cheapest sensible source),"hours":number (book labor hours),"source":"where that price is from, e.g. car-part.com salvage yard, eBay used, RockAuto, Amazon, O’Reilly","url":"https://... link to that part or search if known","alt":"next-best option and its price"}],"codes":[{"code":"","meaning":"plain-English meaning for THIS make, incl. manufacturer-specific codes, and what to check"}],"best":["..."],"worst":["..."],"risks":[{"t":"risk","m":"mitigation"}],"selling":["..."],"strategy":"","verdict":"2-4 sentences","comps":[{"title":"","price":number,"miles":number,"status":"Active|Sold","url":"https://..."}],"sources":[{"title":"","url":"https://..."}]}`;
+
+function buildPrompt(web,ext){
+ readForm();const f=S.form;
+ return `You are an experienced used-car flipper and mechanic evaluating a listing for a buyer who resells cars for profit. Be blunt and realistic.
+Vehicle: ${[f.fYear,f.fMake,f.fModel].join(' ').trim()||'unknown, read it from the screenshots'}. VIN: ${f.fVin||'not given'}. Condition after repairs: ${f.fCond}. Miles: ${f.fMiles||'unknown'}. Asking: $${num(f.fAsk)||'unknown'}. Title: ${f.fTitle} (form default; the listing wins if it says otherwise). Location: ${f.fLoc||'unknown'}.
+Listing text and notes:\n${f.fDesc||'(none)'}
+Scanner codes: ${f.fCodes||'(none)'}
+The attached images may include screenshots of the marketplace listing: read the year, make, model, trim, mileage, asking price, location, title status and the seller's full description from them, and treat them as the listing. Fields above that say unknown or are blank should come from the screenshots.
+${ext?'If the user attached listing photos, look for damage, rust, mismatched panels, warning lights, tire wear, interior condition.':photos.length?photos.length+' listing photos are attached; look for damage, rust, mismatched panels, warning lights, tire wear, interior condition.':''}
+Buyer's own deal rules (apply them strictly): ${f.fRules||'none'}
+If the evidence (listing text, codes, photos) shows or strongly suggests a deal breaker, set dealBreaker.hit true, risk high, and say pass in the verdict. If it's only possible, say so in dealBreaker.reason and list what to check. For minor engine/transmission items, weigh the repair cost instead.
+${f.fTrip?`Getting it home: the car is ${num(f.fDist)||25} miles from the buyer (about ${Math.round((num(f.fDist)||25)*1.3)} minutes). A tow costs about $${towCost()}. Towing is usually not worth it unless profit after the tow is at least $${towMin()}. Judge from the listing whether it will safely drive that far (drive), could be fixed on the spot with hand tools and a part brought along (fix-on-site, e.g. battery, starter relay, fuse, belt, hose, sensor), needs a tow (tow), or is unclear (unknown). ${f.fSays?'The seller says: '+f.fSays+'. ':''}Give questions to ask the seller, such as whether it would make a ${Math.round((num(f.fDist)||25)*1.3)}-minute drive.`:''}
+Buyer's mechanic charges $${rate()}/hour, so give parts cost and book labor hours separately for each repair (do not multiply). ${f.fMats?'The buyer adds new floor mats for $'+num(f.fMatsCost)+' (already counted; do not add them). ':''}Detail and prep: the buyer does it themselves at a car wash, so include exactly one line "Detail and prep (DIY)" with parts = $${detailCost()} for supplies and hours = 0. Include likely hidden repairs for this model's known failure points only if the evidence suggests them.
+${web||ext?'Search the web for current local and national comparable listings and sold prices (Facebook Marketplace, Craigslist, Cars.com, Autotrader, CarGurus), Kelley Blue Book and Edmunds values for this exact year/make/model/trim and mileage in the stated condition (private party), and parts prices: compare RockAuto, Amazon, eBay (new and used), AutoZone, O’Reilly Auto Parts, and salvage yards via car-part.com for big used items like engines, transmissions and body panels. For each repair use the cheapest sensible option (used from a salvage yard or eBay for major components, new for wear items) and say where it came from. Put real listing URLs in comps when you have them.':'No web access: estimate comps from your knowledge and leave url empty.'}
+The buyer wants about $${wantP()} profit per car and at least $${minP()}, selling at your quickSale price. targetOffer = quickSale minus all repair costs minus $${wantP()}, rounded down to $25 (the app recalculates it anyway). If even a free car can't make $${minP()}, say pass.
+Decode every scanner code for this specific make (manufacturer-specific P1xxx, B, C, U codes included).
+Answer with ONLY JSON in this shape: ${f.fTrip?SCHEMA0.replace('{',`{${DRIVE}`):SCHEMA0}`;
+}
+function applyAnswer(text,sources,by){
+ const f=S.form;const m=String(text).match(/\{[\s\S]*\}/);if(!m)throw{message:'No JSON found in that answer. Ask the model to reply with only the JSON.'};
+ const r=JSON.parse(m[0]);
+ for(const k of['recon','best','worst','risks','selling','comps','codes'])if(!Array.isArray(r[k]))r[k]=[];
+ for(const k of['resale','quickSale','targetOffer'])r[k]=num(r[k]);
+ r.sources=[...(r.sources||[]),...(sources||[])].filter((s,i,a)=>s&&s.url&&a.findIndex(x=>x.url===s.url)===i);
+ fixRecon(r);r.ask=num(r.ask)||num(f.fAsk);r.vin=f.fVin;r.miles=num(r.miles)||num(f.fMiles);r.vehicle=r.vehicle||[f.fYear,f.fMake,f.fModel].join(' ');r.by=by;
+ const x=r.extracted||{},put=(id,v)=>{if(v&&!String($(id).value).trim())$(id).value=v};
+ put('fYear',x.year);put('fMake',x.make);put('fModel',[x.model,x.trim].filter(Boolean).join(' '));put('fMiles',x.miles);put('fAsk',x.ask);put('fLoc',x.location);
+ if(x.title&&[...$('fTitle').options].some(o=>o.text===x.title)&&!f.fTitleSet)$('fTitle').value=x.title;
+ if(x.description&&!$('fDesc').value.trim())$('fDesc').value=x.description;readForm();
+ r.ask=num(r.ask)||num(f.fAsk);r.miles=num(r.miles)||num(f.fMiles);
+ S.res=r;S.adj=null;S.haggle=null;S.pid=null;renderRes();show('res');window.scrollTo(0,0);
+}
+async function evaluate(){
+ readForm();const f=S.form;
+ if(!photos.length&&!f.fDesc.trim()&&!f.fModel.trim()){$('aiNote').textContent='Add a screenshot of the listing, or paste its text.';return}
+ if(!sample){$('aiNote').textContent='Add an API key in My settings, or use Copy prompt below.';return}
+ const web=f.fWeb&&lim.webSearch,prompt=buildPrompt(web,false);
+ $('go').disabled=true;$('busy').classList.remove('hide');$('busy').textContent=web?'Searching comps and parts prices…':'Thinking…';$('aiNote').textContent='';
+ try{
+  const opts={modelTier:'complex',onText:({text})=>{$('busy').textContent=text.slice(-600)}};
+  if(photos.length&&lim.images)opts.images=photos;
+  if(web)opts.webSearch=true;
+  const out=await sample(prompt,opts);
+  applyAnswer(out.text,out.sources,out.by||'AI');
+ }catch(e){$('aiNote').textContent=e.code==='rate_limited'?'Too many requests right now. Wait a minute and try again.':(e.message||'Something went wrong. Try again.')}
+ finally{$('go').disabled=false;$('busy').classList.add('hide')}
+}
+$('cpPrompt').onclick=async()=>{const t=buildPrompt(false,true);try{await navigator.clipboard.writeText(t);$('cpPrompt').textContent='Copied, now paste it into the other app'}catch(e){$('extAns').value=t;$('extAns').select();$('cpPrompt').textContent='Select the text and copy it'}setTimeout(()=>$('cpPrompt').textContent='Copy prompt',2500)};
+$('useAns').onclick=()=>{try{applyAnswer($('extAns').value,[],$('extBy').value);$('extAns').value=''}catch(e){$('extNote').textContent=e.message||'Could not read that answer.'}};
+const VY="ABCDEFGHJKLMNPRSTVWXY123456789";
+function vinOk(v){if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(v))return false;const t={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9},w=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];let s=0;for(let i=0;i<17;i++)s+=(isNaN(v[i])?t[v[i]]:+v[i])*w[i];const c=s%11;return v[8]===(c===10?'X':String(c))||!/^[1-5]/.test(v)}
+function vinYear(v){const i=VY.indexOf(v[9]);if(i<0)return'';let y=1980+i;const now=new Date().getFullYear();if(/[A-Z]/.test(v[6]))y+=30;return y>now+1?y-30:y}
+const clean=t=>String(t||'').toUpperCase().replace(/[IOQ]/g,c=>({I:'1',O:'0',Q:'0'}[c])).replace(/[^A-Z0-9]/g,'');
+function findVin(t){const c=clean(t);for(let i=0;i+17<=c.length;i++){const v=c.slice(i,i+17);if(vinOk(v))return v}return c.length===18&&c[0]==='I'?c.slice(1):''}
+async function decodeVin(){
+ const v=clean($('fVin').value);$('fVin').value=v;
+ if(v.length!==17){$('vinNote').textContent='A VIN has 17 characters.';return}
+ const y=vinYear(v);if(y)$('fYear').value=y;
+ $('vinNote').textContent=(vinOk(v)?'VIN checks out.':'Check digit does not match; double-check the VIN.')+(y?' Model year '+y+'.':'');
+ if(!sample){readForm();snap();return}
+ $('vinNote').textContent+=' Looking up make, model and trim…';$('vinGo').disabled=true;
+ try{const o=await sample.json(`Decode this vehicle VIN: ${v}. Use the WMI, VDS and model-year character. ${lim.webSearch?'Search the web to confirm (e.g. NHTSA vPIC decoder results).':''} Reply with only JSON {"year":number,"make":"","model":"","trim":"","engine":"","transmission":"","drive":"","confidence":"high|medium|low"}.`,lim.webSearch?{webSearch:true}:{});
+  if(o.year)$('fYear').value=o.year;if(o.make)$('fMake').value=o.make;if(o.model)$('fModel').value=[o.model,o.trim].filter(Boolean).join(' ');
+  const ex=[o.engine,o.transmission,o.drive].filter(Boolean).join(', ');
+  $('vinNote').textContent=`${o.year||''} ${o.make||''} ${o.model||''} ${o.trim||''}${ex?' · '+ex:''}${o.confidence&&o.confidence!=='high'?' (confidence: '+o.confidence+', check it)':''}`;
+  if(ex&&!$('fDesc').value.includes(ex))$('fDesc').value=($('fDesc').value?$('fDesc').value+'\n':'')+'Drivetrain from VIN: '+ex;
+ }catch(e){$('vinNote').textContent+=' Could not look it up; fill in the model yourself.'}
+ finally{$('vinGo').disabled=false;readForm();snap()}
+}
+$('vinGo').onclick=decodeVin;
+$('vinPic').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;$('vinNote').textContent='Reading the VIN…';
+ let v='';
+ try{if('BarcodeDetector'in window){const bd=new BarcodeDetector({formats:['code_39','code_128','data_matrix','qr_code','pdf417']});for(const b of await bd.detect(await createImageBitmap(f))){v=findVin(b.rawValue);if(v)break}}}catch(err){}
+ if(!v&&sample&&lim.images){try{const o=await sample.json('This photo shows a vehicle VIN (door-jamb sticker, barcode label, dashboard plate or title). Read the 17-character VIN printed on it. VINs never contain I, O or Q. Reply with only JSON {"vin":"","readable":true}.',{images:[await shrink(f)],modelTier:'default'});v=findVin(o.vin)||clean(o.vin)}catch(err){}}
+ e.target.value='';
+ if(!v){$('vinNote').textContent="Couldn't read a VIN from that photo. Try closer, in good light, or type it.";return}
+ $('fVin').value=v;decodeVin();
+});
+$('go').onclick=evaluate;
+async function checkTrip(){
+ readForm();const r=S.res;
+ if(!r)return;const f=S.form,mi=num(f.fDist)||25,min=Math.round(mi*1.3),says=f.fSays||'';
+ let d=null;$('tripGo').disabled=true;$('tripNote').textContent='Checking…';
+ if(sample){try{d=await sample.json(`A used-car flipper is deciding whether to go get a ${r.vehicle} (${r.miles||'?'} mi). Known issues: ${r.recon.map(x=>x.item).join('; ')||'none'}. Listing notes: ${(f.fDesc||'').slice(0,1200)}
+The car is ${mi} miles (about ${min} minutes) from the buyer. A tow is about $${towCost()}. The seller says about driving it: "${says||'nothing yet'}".
+Decide: drive (safe to drive that far), fix-on-site (fixable there with hand tools and a part brought along: battery, relay, fuse, belt, hose, sensor and the like), tow, or unknown. Be realistic about overheating, slipping transmissions, no brakes, or anything unsafe.
+Reply with only JSON {"status":"drive|fix-on-site|tow|unknown","why":"one or two sentences","fix":{"item":"","parts":number,"hours":number,"tools":""},"ask":["follow-up questions for the seller"]}`,{modelTier:'default'})}catch(e){}}
+ if(!d){const t=says.toLowerCase();d={status:/tow|won.?t (start|run|move|drive)|doesn.?t (start|run|move)|no reverse|slip|overheat/.test(t)?'tow':/battery|jump|fuse|relay|starter/.test(t)?'fix-on-site':/drive|fine|daily|runs/.test(t)?'drive':'unknown',why:says?'Based on what the seller said.':'Ask the seller whether it will make the drive.',ask:[`Would it make about a ${min}-minute drive, some of it on the highway?`,'Any warning lights or overheating on longer drives?']}}
+ r.drive=d;if(S.adj)S.adj.tow=/tow/.test(String(d.status))?towCost():0;
+ $('tripGo').disabled=false;$('tripNote').textContent='Updated. See the Evaluation tab.';renderRes();show('res');snap();
+ setTimeout(()=>document.querySelector('#vRes .trip')?.scrollIntoView({block:'start'}),50)}
+$('tripGo').onclick=checkTrip;
+
+async function haggle(){
+ const r=S.res,a=adj();if(!r)return;
+ if(!sample){S.haggle=localHaggle(r,a);$('hOut').innerHTML=haggleHtml(S.haggle);snap();return}
+ $('hGo').disabled=true;$('hOut').innerHTML='<div class="busy">Finding negotiation points…</div>';
+ try{const h=await sample.json(`A used-car flipper is buying from a private seller and negotiates aggressively on numbers. List the concrete things about THIS car they can negotiate on and a realistic dollar amount each could take off the price. No scripts, no wording, no messages: just the points, one short reason each, and the amount.
+Car: ${r.vehicle}, ${r.miles||'?'} mi, asking $${r.ask||'?'}. Title: ${S.form.fTitle||'?'}.
+Issues and repair costs: ${r.recon.map(x=>x.item+' ($'+Math.round(num(x.parts)+num(x.hours)*rate())+')').join('; ')}.
+Scanner codes: ${(r.codes||[]).map(c=>c.code).join(', ')||'none'}. Risks: ${r.risks.map(x=>x.t).join('; ')}.
+Listing text: ${(S.form.fDesc||'').slice(0,1500)}
+${trip()&&/tow|unknown/.test(dStat(r))?`It may need a tow (about $${towCost()}).`:''}
+Buyer's max price: $${Math.max(0,maxOffer(r))} (keeps at least $${minP()} profit); target $${Math.max(0,target(r))}. Buyer sells cheap, at the quick-sale price of $${num(r.quickSale)||r.resale} (full retail $${r.resale}); comparable asking prices: ${r.comps.map(c=>'$'+num(c.price)).join(', ')||'unknown'}.
+Plan: a low first offer, a price to agree to before going (at or below $${a.buy}, "pending seeing it"), then a lower final price to aim for at the car by pointing out what turns up in person.
+"leverage" = points known now from the listing (defects, repairs, title, mileage, time listed, price vs comps, tow). "inspect" = things typical of this model to check in person, with how much each is worth off if found.
+Reply with only JSON {"opening":number,"agree":number,"atCar":number,"leverage":[{"point":"","why":"","off":number}],"inspect":[{"check":"","why":"","off":number}]}. 3-6 leverage, 4-7 inspect. agree <= ${Math.max(0,maxOffer(r))}; opening < agree; atCar < agree.`,{modelTier:'complex'});
+  S.haggle=h;}catch(e){S.haggle=localHaggle(r,a)}
+ $('hGo').disabled=false;$('hOut').innerHTML=haggleHtml(S.haggle);snap()}
+
+
+$('tIn').onclick=()=>show('in');$('tRes').onclick=()=>show('res');$('tHist').onclick=()=>show('hist');
+document.addEventListener('input',e=>{if(fields.includes(e.target.id)||e.target.id==='fWeb'||e.target.id==='fTrip'||e.target.id==='fMats'){readForm();if(e.target.id==='fMats'&&S.res){fixRecon(S.res);S.adj=null;renderRes()}if(e.target.id==='fTrip'&&S.res){S.adj=null;renderRes()}if(['fRate','fDetail','fMatsCost','fMin','fMargin','fTow','fDist'].includes(e.target.id)&&S.res){if(e.target.id!=='fRate')fixRecon(S.res);S.adj=null;renderRes()}snap()}});
+
+function snap(){window.claude?.hot?.snapshot?.(()=>({view:S.view,form:S.form,res:S.res,adj:S.adj,haggle:S.haggle}))}
+function start(d){if(d&&d.form){S.form=d.form;S.res=d.res||S.res;S.adj=null;S.haggle=d.haggle||null;S.view=d.view||'res'}writeForm();renderRes();show(S.view)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+function aiForm(){const c=AIConfig.load(),id=$('aiProv').value,P=AIConfig.PROVIDERS[id];
+ $('aiKey').value=(c.keys||{})[id]||'';$('aiModel').value=(c.models||{})[id]||P.model;$('aiLink').href=P.keyUrl;$('aiLink').textContent='Get a '+P.label+' key'}
+function aiSave(){const c=AIConfig.load(),id=$('aiProv').value;c.provider=id;c.keys={...(c.keys||{}),[id]:$('aiKey').value.trim()};c.models={...(c.models||{}),[id]:$('aiModel').value.trim()||AIConfig.PROVIDERS[id].model};AIConfig.save(c);aiStatus()}
+async function aiStatus(){lim=await sample.limits();const c=sample.current();
+ $('fWeb').disabled=!lim.webSearch;if(!lim.webSearch)$('fWeb').checked=false;
+ $('aiNote').textContent=!lim.ready?`Add your ${c.label} API key in My settings to start.`:`Using ${c.label}${lim.webSearch?'':' (no live lookups with this one)'}.`}
+sample=makeAI();
+$('aiProv').value=AIConfig.load().provider;aiForm();
+$('aiProv').addEventListener('change',()=>{const c=AIConfig.load();c.provider=$('aiProv').value;AIConfig.save(c);aiForm();aiStatus()});
+for(const id of['aiKey','aiModel'])$(id).addEventListener('input',e=>{e.stopPropagation();aiSave()},true);
+$('aiTest').onclick=async()=>{$('aiTest').disabled=true;$('aiTestNote').textContent='Testing…';try{const r=await sample('Reply with only the word OK.');$('aiTestNote').textContent='Working: '+r.by+' answered “'+r.text.trim().slice(0,40)+'”.'}catch(e){$('aiTestNote').textContent=e.message}$('aiTest').disabled=false};
+aiStatus().then(()=>{if(!lim.ready){$('setBox').open=true}});
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
